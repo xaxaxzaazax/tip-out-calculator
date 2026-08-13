@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <title>Tip-Out Calculator</title>
+    <style>
+      :root {
+        color: #18251f;
+        background: #f4f1ea;
+        font-family: Georgia, "Times New Roman", serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background: #f4f1ea;
+      }
+
+      main {
+        width: min(100%, 650px);
+        margin: 0 auto;
+        padding: 56px 24px 40px;
+      }
+
+      header {
+        margin-bottom: 38px;
+        border-bottom: 2px solid #18251f;
+        padding-bottom: 20px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #a14428;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(36px, 8vw, 56px);
+        font-weight: 600;
+        line-height: 1;
+      }
+
+      .field-label {
+        display: block;
+        margin-bottom: 10px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .sales-field {
+        display: flex;
+        align-items: center;
+        border-bottom: 2px solid #18251f;
+      }
+
+      .currency {
+        font-size: 34px;
+      }
+
+      input {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        padding: 8px 0 10px 8px;
+        color: #18251f;
+        background: transparent;
+        font: inherit;
+        font-size: 34px;
+      }
+
+      input::placeholder { color: #8a918b; }
+
+      input::-webkit-inner-spin-button,
+      input::-webkit-outer-spin-button { appearance: none; }
+
+      .results {
+        margin-top: 42px;
+        border-top: 1px solid #b8b6ac;
+      }
+
+      .result-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        border-bottom: 1px solid #b8b6ac;
+        padding: 20px 2px;
+      }
+
+      .result-label {
+        font-size: 24px;
+      }
+
+      .rate {
+        margin-left: 8px;
+        color: #69736c;
+        font-family: Arial, sans-serif;
+        font-size: 12px;
+      }
+
+      .amount {
+        flex: 0 0 auto;
+        margin-left: 16px;
+        font-family: Arial, sans-serif;
+        font-size: 26px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .total {
+        margin-top: 10px;
+        border-color: #18251f;
+        border-width: 2px;
+        padding: 24px 2px;
+      }
+
+      .total .result-label,
+      .total .amount { font-weight: 700; }
+
+      .total .amount {
+        color: #a14428;
+        font-size: 34px;
+      }
+
+      .note {
+        margin: 24px 0 0;
+        color: #59635c;
+        font-family: Arial, sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 420px) {
+        main {
+          padding: 36px 18px 32px;
+        }
+
+        header {
+          margin-bottom: 30px;
+        }
+
+        h1 {
+          font-size: 40px;
+        }
+
+        .results {
+          margin-top: 34px;
+        }
+
+        .result-row {
+          padding: 17px 0;
+        }
+
+        .result-label {
+          font-size: 21px;
+        }
+
+        .rate {
+          display: block;
+          margin: 4px 0 0;
+        }
+
+        .amount {
+          font-size: 23px;
+        }
+
+        .total {
+          padding: 20px 0;
+        }
+
+        .total .amount {
+          font-size: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Shift tools</p>
+        <h1>Tip-Out Calculator</h1>
+      </header>
+
+      <label class="field-label" for="sales">Sales</label>
+      <div class="sales-field">
+        <span class="currency">$</span>
+        <input id="sales" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="rounding-note" autofocus />
+      </div>
+
+      <section class="results" aria-live="polite">
+        <div class="result-row">
+          <span class="result-label">Busser <span class="rate">2.2%</span></span>
+          <strong class="amount" id="busser">$0</strong>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Bar <span class="rate">1.1%</span></span>
+          <strong class="amount" id="bar">$0</strong>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Food runner <span class="rate">0.8%</span></span>
+          <strong class="amount" id="runner">$0</strong>
+        </div>
+        <div class="result-row total">
+          <span class="result-label">Total tip-out</span>
+          <strong class="amount" id="total">$0</strong>
+        </div>
+      </section>
+
+      <p class="note" id="rounding-note">Each tip-out is rounded to the nearest whole dollar, matching your sheet.</p>
+    </main>
+
+    <script>
+      const salesInput = document.querySelector("#sales");
+      const amounts = {
+        busser: document.querySelector("#busser"),
+        bar: document.querySelector("#bar"),
+        runner: document.querySelector("#runner"),
+        total: document.querySelector("#total")
+      };
+
+      const formatCurrency = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+
+      function calculateTipOut() {
+        const sales = Number.parseFloat(salesInput.value.replace(/[^0-9.]/g, "")) || 0;
+        const busser = Math.round(sales * 0.022);
+        const bar = Math.round(sales * 0.011);
+        const runner = Math.round(sales * 0.008);
+
+        amounts.busser.textContent = formatCurrency.format(busser);
+        amounts.bar.textContent = formatCurrency.format(bar);
+        amounts.runner.textContent = formatCurrency.format(runner);
+        amounts.total.textContent = formatCurrency.format(busser + bar + runner);
+      }
+
+      salesInput.addEventListener("input", calculateTipOut);
+    </script>
+  </body>
+</html>
